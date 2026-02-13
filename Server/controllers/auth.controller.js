@@ -129,7 +129,11 @@ const studentLogin = async (request, response) => {
     }
 }
 
-module.exports = { createToken, verifyToken, studentSignup, studentLogin };
+const test = async (request, response) => {
+    return response.status(200).send({ message: "Hi" });
+}
+
+module.exports = { createToken, verifyToken, studentSignup, studentLogin, test };
 
 
 
