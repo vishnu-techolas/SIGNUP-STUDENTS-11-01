@@ -87,12 +87,8 @@ const studentSignup = async (request, response) => {
                 message: "Error creating student"
             })
         }
-        const token = jwt.sign({ sub: { id: created_student.student_id } }, process.env.JWT_PRIVATE_KEY, {
-            expiresIn: 3600 // 1hr in seconds
-        })
         return response.status(201).send({
-            message: "Student created successfully",
-            token
+            message: "Student created successfully"
         })
     } catch (err) {
         return response.status(500).send({
@@ -101,7 +97,39 @@ const studentSignup = async (request, response) => {
     }
 }
 
-module.exports = { createToken, verifyToken, studentSignup };
+const studentLogin = async (request, response) => {
+    try {
+        const { email, password } = request.body;
+        // validation
+        const student = await StudentModel.findOne({ email });
+        if (!student) {
+            return response.status(404).send({
+                message: "Student not found."
+            })
+        }
+        const isMatched = await bcrypt.compare(password, student.password);
+        if (!isMatched) {
+            return response.status(400).send({
+                message: "Invalid credentials"
+            })
+        }
+        const token = jwt.sign({
+            student: { id: student.student_id }
+        }, process.env.JWT_PRIVATE_KEY, {
+            expiresIn: 3600 // 1hr in seconds
+        })
+        return response.status(200).send({
+            message: "Loggedin",
+            token
+        })
+    } catch (err) {
+        return response.status(500).send({
+            message: "Internal server error"
+        })
+    }
+}
+
+module.exports = { createToken, verifyToken, studentSignup, studentLogin };
 
 
 
